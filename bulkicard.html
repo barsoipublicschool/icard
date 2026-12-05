@@ -231,13 +231,10 @@
         border-top-right-radius: 50% 6px;
     }
 
-    /* BACK SIDE */
+    /* BACK SIDE (2-COLUMN SPLIT DESIGN) */
     .id-card-back {
         background: #eef7f2 !important;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        padding: 5px 8px;
+        padding: 4px;
         position: relative;
     }
 
@@ -250,47 +247,117 @@
         background: rgba(15, 81, 50, 0.08); transform: rotate(30deg); z-index: 1; pointer-events: none;
     }
 
-    .back-content {
-        position: relative; z-index: 2; height: 100%;
-        display: flex; flex-direction: column; justify-content: space-between;
+    .back-split-container {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: row;
+        gap: 5px;
+        align-items: stretch;
     }
 
-    .back-header {
-        display: flex; align-items: center; justify-content: space-between;
-        border-bottom: 1.5px solid #198754; padding-bottom: 2px;
+    /* LEFT SIDE: ALL DETAILS */
+    .back-left-panel {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 2px 1px;
+        min-width: 0;
     }
 
-    .back-brand-name { font-size: 11px; font-weight: 800; color: #0f5132; text-transform: uppercase; }
-
-    .back-main {
-        display: flex; align-items: center; justify-content: space-between; margin: 1px 0; padding: 0 2px;
+    .student-summary {
+        text-align: left;
     }
 
     .student-summary .s-name {
-        font-size: 10px; font-weight: 800; color: #0f5132; text-transform: uppercase;
-        max-width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        font-size: 10px;
+        font-weight: 800;
+        color: #0f5132;
+        text-transform: uppercase;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
-    .student-summary .s-id { font-size: 8px; font-weight: 700; color: #198754; margin-top: 1px; }
-
-    .qr-wrapper {
-        background: #fff; padding: 2px; border-radius: 4px;
-        border: 1px solid #198754; display: flex; align-items: center; justify-content: center;
-        width: 76px; height: 76px;
+    .student-summary .s-id {
+        font-size: 8px;
+        font-weight: 700;
+        color: #198754;
+        margin-top: 1px;
     }
 
     .dates-container {
-        display: flex; justify-content: space-around; background: #ffffff;
-        padding: 2px 4px; border-radius: 4px; border: 1px dashed #198754;
-        font-size: 8px; font-weight: bold; color: #333;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5px;
+        background: #ffffff;
+        padding: 3px 5px;
+        border-radius: 4px;
+        border: 1px dashed #198754;
+        font-size: 7.5px;
+        font-weight: bold;
+        color: #333;
     }
     .dates-container span { color: #0f5132; }
 
     .terms-box {
-        font-size: 7px; color: #444; line-height: 1.15;
-        background: rgba(255, 255, 255, 0.85); padding: 3px 5px; border-radius: 3px;
+        font-size: 6.5px;
+        color: #444;
+        line-height: 1.15;
+        background: rgba(255, 255, 255, 0.85);
+        padding: 3px 4px;
+        border-radius: 3px;
     }
-    .terms-title { font-weight: bold; color: #0f5132; margin-bottom: 1px; font-size: 7.5px; text-transform: uppercase; }
-    .terms-list { margin: 0; padding-left: 10px; }
+    .terms-title {
+        font-weight: bold;
+        color: #0f5132;
+        margin-bottom: 1px;
+        font-size: 7px;
+        text-transform: uppercase;
+    }
+    .terms-list {
+        margin: 0;
+        padding-left: 9px;
+    }
+
+    /* RIGHT SIDE: FULL RECTANGLE QR CODE WITH NEAR-ZERO MARGIN */
+    .back-right-panel {
+        width: 49mm;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .qr-wrapper {
+        width: 100%;
+        height: 100%;
+        background: #ffffff;
+        padding: 1.5px;
+        border-radius: 4px;
+        border: 1.5px solid #198754;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .qr-box-inner {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .qr-box-inner img, .qr-box-inner canvas {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain;
+        display: block;
+    }
 
     @media print {
         @page { size: A4 portrait; margin: 5mm; }
@@ -429,35 +496,36 @@
                                 <div class="footer">NIHAR NAGAR BLOCK ROAD, BARSOI, KATIHAR, BIHAR</div>
                             </div>
 
-                            <!-- BACK SIDE -->
+                            <!-- BACK SIDE (SPLIT INTO LEFT DETAILS & RIGHT FULL QR) -->
                             <div class="id-card id-card-back">
                                 <div class="bg-shape-1"></div>
                                 <div class="bg-shape-2"></div>
-                                <div class="back-content">
-                                    <div class="back-header">
-                                        <div class="back-brand-name">BARSOI PUBLIC SCHOOL</div>
-                                        <div style="font-size:8px; font-weight:bold; color:#198754;">ATTENDANCE CARD</div>
-                                    </div>
-                                    <div class="back-main">
+                                <div class="back-split-container">
+                                    <!-- LEFT HALF: DETAILS -->
+                                    <div class="back-left-panel">
                                         <div class="student-summary">
                                             <div class="s-name">${studentName}</div>
                                             <div class="s-id">ID: ${studentId}</div>
                                         </div>
-                                        <div class="qr-wrapper">
-                                            <div id="${qrId}"></div>
+                                        <div class="dates-container">
+                                            <div>Join Date: <span>${formatDate(d.joinDate)}</span></div>
+                                            <div>Expire Date: <span>${formatDate(d.expireDate)}</span></div>
+                                        </div>
+                                        <div class="terms-box">
+                                            <div class="terms-title">Instructions / Terms:</div>
+                                            <ul class="terms-list">
+                                                <li>Students must wear this identity card inside the school campus at all times.</li>
+                                                <li>This card is non-transferable and must be presented for automated attendance.</li>
+                                                <li>If found, please return to Barsoi Public School, Katihar, Bihar.</li>
+                                            </ul>
                                         </div>
                                     </div>
-                                    <div class="dates-container">
-                                        <div>Join Date: <span>${formatDate(d.joinDate)}</span></div>
-                                        <div>Expire Date: <span>${formatDate(d.expireDate)}</span></div>
-                                    </div>
-                                    <div class="terms-box">
-                                        <div class="terms-title">Instructions / Terms & Conditions:</div>
-                                        <ul class="terms-list">
-                                            <li>Students must wear this identity card inside the school campus at all times.</li>
-                                            <li>This card is non-transferable and must be presented for automated attendance.</li>
-                                            <li>If found, please return to Barsoi Public School, Katihar, Bihar.</li>
-                                        </ul>
+
+                                    <!-- RIGHT HALF: FULL RECTANGLE QR CODE -->
+                                    <div class="back-right-panel">
+                                        <div class="qr-wrapper">
+                                            <div id="${qrId}" class="qr-box-inner"></div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -485,8 +553,8 @@
                     elem.innerHTML = "";
                     new QRCode(elem, {
                         text: item.text,
-                        width: 70,
-                        height: 70,
+                        width: 180,
+                        height: 180,
                         colorDark : "#0f5132",
                         colorLight : "#ffffff",
                         correctLevel : QRCode.CorrectLevel.H
