@@ -1,0 +1,2339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BARSOI PUBLIC SCHOOL - Complete School ERP v2.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-bg: #121E6E;
+      --navy-dark: #0B144F;
+      --navy-card: #1A298A;
+      --orange-accent: #FF8C00;
+      --orange-dark: #E67600;
+      --surface: #F4F6FB;
+      --card-bg: #FFFFFF;
+      --text-main: #182038;
+      --text-muted: #5A6582;
+      --border: #DCE2F0;
+      --success: #16A34A;
+      --danger: #DC2626;
+      --warning: #D97706;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(11, 20, 79, 0.14);
+    }
+
+    body.dark-theme {
+      --surface: #0D122B;
+      --card-bg: #161E42;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --border: #2A3566;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+      background: var(--navy-bg);
+      color: #FFFFFF;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body.erp-mode {
+      background: var(--surface);
+      color: var(--text-main);
+    }
+
+    /* TOP APP BAR (Matches Screenshot) */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: var(--navy-bg);
+      color: #FFFFFF;
+      height: 58px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .hamburger-btn {
+      background: transparent;
+      border: none;
+      color: #FFFFFF;
+      font-size: 24px;
+      cursor: pointer;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+
+    .hamburger-btn:active { background: rgba(255,255,255,0.12); }
+
+    .school-title-bar {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .lang-pill, .theme-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #FFFFFF;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* SIDE NAVIGATION DRAWER (Matches Screenshot 2) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 285px;
+      max-width: 82vw;
+      background: #FFFFFF;
+      color: #1E293B;
+      z-index: 1001;
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .side-drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    .drawer-close-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .drawer-close-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: #1E293B;
+      cursor: pointer;
+    }
+
+    .drawer-school-name {
+      color: var(--orange-accent);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .drawer-school-addr {
+      color: #64748B;
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .drawer-menu {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 0;
+    }
+
+    .drawer-item {
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: #1E293B;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .drawer-item:active { background: #F1F5F9; }
+
+    .drawer-ico {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .drawer-footer-curve {
+      background: var(--orange-accent);
+      color: #FFFFFF;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 12px 10px;
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+    }
+
+    /* PUBLIC HOMEPAGE (Matches Screenshot 1) */
+    .home-container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 10px 14px 28px;
+    }
+
+    .slider-wrap {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      height: 190px;
+      background: var(--navy-dark);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+    }
+
+    .slide-item {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .slide-item.active { opacity: 1; }
+
+    .slide-caption {
+      background: linear-gradient(transparent, rgba(11, 20, 79, 0.92));
+      padding: 24px 14px 26px;
+      color: #FFFFFF;
+    }
+
+    .slide-caption h3 { font-size: 15px; font-weight: 700; }
+    .slide-caption p { font-size: 11.5px; opacity: 0.9; }
+
+    .slider-dots {
+      position: absolute;
+      bottom: 8px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .slider-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.45);
+      transition: all 0.25s;
+    }
+
+    .slider-dot.active {
+      width: 20px;
+      background: #FFFFFF;
+    }
+
+    /* Live Notice Ticker */
+    .notice-ticker {
+      margin-top: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .ticker-badge {
+      background: var(--orange-accent);
+      color: #FFF;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    /* 4x3 Circular Feature Grid (Matches Screenshot 1) */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px 8px;
+      margin-top: 20px;
+    }
+
+    .feature-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .feature-cell:active .circle-badge {
+      transform: scale(0.93);
+    }
+
+    .circle-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.26);
+      transition: transform 0.15s ease;
+    }
+
+    .feature-label {
+      margin-top: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.25;
+      color: #FFFFFF;
+      max-width: 78px;
+    }
+
+    /* Quick Portal Bar on Homepage */
+    .quick-portals {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .portal-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+      padding: 11px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .portal-btn:active { background: rgba(255,255,255,0.22); }
+
+    /* Developer Attribution Footer (Matches Screenshot 1) */
+    .dev-footer {
+      margin-top: 26px;
+      text-align: center;
+      padding: 12px 6px 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .dev-credit {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .dev-credit span { color: #FACC15; }
+
+    .dev-qual {
+      margin-top: 5px;
+      font-size: 10.5px;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    /* SUB-PAGES & ERP WORKSPACE */
+    .workspace {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px;
+      padding-bottom: 76px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy-bg);
+    }
+
+    body.dark-theme .card-title { color: #93C5FD; }
+
+    /* Login Cards (4 Distinct Portals) */
+    .login-box {
+      max-width: 420px;
+      margin: 24px auto;
+      background: var(--card-bg);
+      color: var(--text-main);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .login-role-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #FFF;
+      margin-bottom: 10px;
+    }
+
+    /* Forms & Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--card-bg);
+      color: var(--text-main);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--navy-bg);
+    }
+
+    .btn {
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: var(--navy-bg); color: #FFFFFF; }
+    .btn-orange { background: var(--orange-accent); color: #FFFFFF; }
+    .btn-success { background: var(--success); color: #FFFFFF; }
+    .btn-danger { background: var(--danger); color: #FFFFFF; }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+    }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    /* KPI Stat Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      border-left: 4px solid var(--navy-bg);
+    }
+
+    .kpi-val { font-size: 20px; font-weight: 700; color: var(--navy-bg); }
+    body.dark-theme .kpi-val { color: #FFFFFF; }
+    .kpi-lbl { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Horizontal Module Tabs */
+    .module-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .module-tabs::-webkit-scrollbar { display: none; }
+
+    .mod-tab {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .mod-tab.active {
+      background: var(--navy-bg);
+      color: #FFFFFF;
+      border-color: var(--navy-bg);
+    }
+
+    /* Responsive Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 11px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--navy-bg);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-green { background: #DCFCE7; color: #166534; }
+    .badge-red { background: #FEE2E2; color: #991B1B; }
+    .badge-amber { background: #FEF3C7; color: #92400E; }
+    .badge-blue { background: #DBEAFE; color: #1E40AF; }
+
+    /* Toast & Loader */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 2000;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      transition: transform 0.25s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .loader-bar {
+      position: fixed;
+      top: 58px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--orange-accent);
+      z-index: 950;
+      display: none;
+      animation: pulseBar 1s infinite alternate;
+    }
+
+    @keyframes pulseBar {
+      from { opacity: 0.4; }
+      to { opacity: 1; }
+    }
+
+    /* Print Styles (A4 Clean Receipt / Marksheet / ID Card / Certificate) */
+    @media print {
+      body { background: #FFFFFF !important; color: #000000 !important; }
+      .app-header, .side-drawer, .drawer-backdrop, .module-tabs, .no-print { display: none !important; }
+      .workspace { padding: 0; max-width: 100%; }
+      .card { box-shadow: none; border: 1px solid #000; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="app-header">
+    <div class="header-left">
+      <button class="hamburger-btn" onclick="toggleDrawer(true)" aria-label="Menu">☰</button>
+      <div class="school-title-bar" id="hdrSchoolName" onclick="navigate('home')" style="cursor:pointer;">BARSOI PUBLIC SCHOOL</div>
+    </div>
+    <div class="header-actions">
+      <button class="lang-pill" id="langSwitchBtn" onclick="toggleLanguage()">हिंदी</button>
+      <button class="theme-pill" id="themeSwitchBtn" onclick="toggleTheme()">🌙</button>
+    </div>
+  </header>
+  <div class="loader-bar" id="globalLoader"></div>
+
+  <!-- SLIDE-OUT NAVIGATION DRAWER -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="side-drawer" id="sideDrawer">
+    <div class="drawer-head">
+      <div class="drawer-close-row">
+        <button class="drawer-close-btn" onclick="toggleDrawer(false)">☰</button>
+        <span style="font-size:11px;font-weight:700;color:#64748B;">ERP v2.0</span>
+      </div>
+      <div class="drawer-school-name" id="drawerSchoolName">BARSOI PUBLIC SCHOOL</div>
+      <div class="drawer-school-addr" id="drawerSchoolAddr">Neher Nagar, Barsoi, Katihar - 854317</div>
+    </div>
+
+    <div class="drawer-menu" id="drawerMenuList">
+      <button class="drawer-item" onclick="navigate('home')"><span class="drawer-ico" style="background:#121E6E;">🏠</span><span data-i18n="home">Home</span></button>
+      <button class="drawer-item" onclick="openLogin('ADMIN')"><span class="drawer-ico" style="background:#EA580C;">🎓</span><span data-i18n="admin_login">Admin Login</span></button>
+      <button class="drawer-item" onclick="openLogin('TEACHER')"><span class="drawer-ico" style="background:#DC2626;">👨‍🏫</span><span data-i18n="teacher_login">Teacher Login</span></button>
+      <button class="drawer-item" onclick="openLogin('STUDENT')"><span class="drawer-ico" style="background:#D97706;">🧑‍🎓</span><span data-i18n="student_login">Student Login</span></button>
+      <button class="drawer-item" onclick="openLogin('PARENT')"><span class="drawer-ico" style="background:#0284C7;">👨‍👩‍👧</span><span data-i18n="parent_login">Parent Login</span></button>
+      <button class="drawer-item" onclick="navigate('enquiry')"><span class="drawer-ico" style="background:#F59E0B;">❓</span><span data-i18n="enquiry_feedback">Enquiry / Feedback</span></button>
+      <button class="drawer-item" onclick="shareApp()"><span class="drawer-ico" style="background:#EC4899;">📱</span><span data-i18n="share_app">Share App</span></button>
+      <button class="drawer-item" onclick="navigate('about_me')"><span class="drawer-ico" style="background:#EA580C;">👤</span><span data-i18n="about_me">About Me</span></button>
+      <button class="drawer-item" onclick="navigate('links')"><span class="drawer-ico" style="background:#DB2777;">🔗</span><span data-i18n="directory_links">Directory &amp; Links</span></button>
+      <button class="drawer-item" onclick="navigate('holidays')"><span class="drawer-ico" style="background:#EAB308;">📅</span><span data-i18n="list_holidays">List of Holidays</span></button>
+      <button class="drawer-item" onclick="navigate('contact')"><span class="drawer-ico" style="background:#16A34A;">📞</span><span data-i18n="school_contact">School Contact</span></button>
+    </div>
+
+    <div class="drawer-footer-curve">
+      Created, Designed &amp; Developed by Riyaz Ahmad
+    </div>
+  </aside>
+
+  <!-- MAIN APPLICATION VIEWPORT -->
+  <main id="appRoot"></main>
+
+  <div class="toast" id="toastBox"></div>
+
+<script>
+/**
+ * ============================================================================
+ * BARSOI PUBLIC SCHOOL - FRONTEND ENGINE (index.html)
+ * ============================================================================
+ */
+
+// PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL BELOW:
+const API_URL = "https://script.google.com/macros/s/AKfycbw1bqeDT49g6zlIrSxg_of0SdxUi3lPzcqF4RZhphXuVvZFVETwRSDTXI_7G7TGK-zOpA/exec";
+
+const STATE = {
+  lang: localStorage.getItem('bps_lang') || 'en',
+  theme: localStorage.getItem('bps_theme') || 'light',
+  session: JSON.parse(localStorage.getItem('bps_session') || 'null'),
+  view: 'home',
+  loginRole: 'ADMIN',
+  activeTab: 'overview',
+  selectedChildId: '',
+  publicData: {
+    schoolInfo: {},
+    slides: [],
+    notices: [],
+    gallery: [],
+    videos: [],
+    holidays: [],
+    links: []
+  },
+  cache: {}
+};
+
+/* ============================================================================
+ * 1. CENTRALIZED BILINGUAL DICTIONARY (ENGLISH + HINDI)
+ * ============================================================================ */
+const TRANSLATIONS = {
+  en: {
+    home: "Home",
+    admin_login: "Admin Login",
+    teacher_login: "Teacher Login",
+    student_login: "Student Login",
+    parent_login: "Parent Login",
+    enquiry_feedback: "Enquiry / Feedback",
+    share_app: "Share App",
+    about_me: "About Me",
+    directory_links: "Directory & Links",
+    list_holidays: "List of Holidays",
+    school_contact: "School Contact",
+    notice_board: "Notice Board",
+    bus_tracking: "Bus Tracking",
+    time_table: "Time Table",
+    cwhw_diary: "CW/HW Diary",
+    apply_online: "Apply Online",
+    online_result: "Online Result",
+    online_test: "Online Test",
+    admit_card: "Admit Card",
+    photos_gallery: "Photos Gallery",
+    videos_gallery: "Videos Gallery",
+    study_materials: "Study Materials",
+    about_school: "About School",
+    dashboard: "Dashboard",
+    students: "Students",
+    teachers: "Teachers",
+    parents: "Parents",
+    classes: "Classes",
+    attendance: "Attendance",
+    homework: "Homework",
+    exams: "Exams & Marks",
+    fees: "Fees & Receipts",
+    transport: "Transport",
+    library: "Library",
+    certificates: "Certificates & ID",
+    reports: "Reports & Backup",
+    settings: "Settings",
+    logout: "Logout",
+    login_btn: "Sign In",
+    forgot_pass: "Forgot Password?",
+    change_pass: "Change Password",
+    submit: "Submit",
+    save: "Save",
+    search: "Search...",
+    back_home: "← Back to Home",
+    welcome: "Welcome",
+    total_students: "Total Students",
+    total_teachers: "Total Teachers",
+    total_parents: "Total Parents",
+    total_classes: "Total Classes",
+    present_today: "Present Today",
+    absent_today: "Absent Today",
+    fee_collected: "Fee Collected",
+    pending_leaves: "Pending Leaves",
+    no_records: "No records found."
+  },
+  hi: {
+    home: "होम",
+    admin_login: "एडमिन लॉगिन",
+    teacher_login: "शिक्षक लॉगिन",
+    student_login: "छात्र लॉगिन",
+    parent_login: "अभिभावक लॉगिन",
+    enquiry_feedback: "पूछताछ / सुझाव",
+    share_app: "ऐप साझा करें",
+    about_me: "मेरे बारे में",
+    directory_links: "महत्वपूर्ण लिंक",
+    list_holidays: "अवकाश सूची",
+    school_contact: "विद्यालय संपर्क",
+    notice_board: "सूचना पट्ट",
+    bus_tracking: "बस ट्रैकिंग",
+    time_table: "समय सारणी",
+    cwhw_diary: "कक्षा/गृहकार्य डायरी",
+    apply_online: "ऑनलाइन नामांकन",
+    online_result: "ऑनलाइन परिणाम",
+    online_test: "ऑनलाइन परीक्षा",
+    admit_card: "प्रवेश पत्र",
+    photos_gallery: "फोटो गैलरी",
+    videos_gallery: "वीडियो गैलरी",
+    study_materials: "अध्ययन सामग्री",
+    about_school: "विद्यालय परिचय",
+    dashboard: "डैशबोर्ड",
+    students: "विद्यार्थी",
+    teachers: "शिक्षक",
+    parents: "अभिभावक",
+    classes: "कक्षाएं एवं विषय",
+    attendance: "उपस्थिति",
+    homework: "गृहकार्य",
+    exams: "परीक्षा एवं अंक",
+    fees: "शुल्क एवं रसीद",
+    transport: "परिवहन (बस)",
+    library: "पुस्तकालय",
+    certificates: "प्रमाण पत्र व आईडी",
+    reports: "रिपोर्ट व बैकअप",
+    settings: "सेटिंग्स",
+    logout: "लॉगआउट",
+    login_btn: "लॉगिन करें",
+    forgot_pass: "पासवर्ड भूल गए?",
+    change_pass: "पासवर्ड बदलें",
+    submit: "जमा करें",
+    save: "सुरक्षित करें",
+    search: "खोजें...",
+    back_home: "← होम पर वापस जाएं",
+    welcome: "स्वागत है",
+    total_students: "कुल विद्यार्थी",
+    total_teachers: "कुल शिक्षक",
+    total_parents: "कुल अभिभावक",
+    total_classes: "कुल कक्षाएं",
+    present_today: "आज उपस्थित",
+    absent_today: "आज अनुपस्थित",
+    fee_collected: "कुल शुल्क संग्रह",
+    pending_leaves: "लंबित अवकाश",
+    no_records: "कोई रिकॉर्ड उपलब्ध नहीं है।"
+  }
+};
+
+function t(key) {
+  const dict = TRANSLATIONS[STATE.lang] || TRANSLATIONS.en;
+  return dict[key] || TRANSLATIONS.en[key] || key;
+}
+
+function applyStaticTranslations() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.getAttribute('data-i18n'));
+  });
+  document.getElementById('langSwitchBtn').textContent = STATE.lang === 'en' ? 'हिंदी' : 'English';
+}
+
+function toggleLanguage() {
+  STATE.lang = STATE.lang === 'en' ? 'hi' : 'en';
+  localStorage.setItem('bps_lang', STATE.lang);
+  applyStaticTranslations();
+  render();
+}
+
+function toggleTheme() {
+  STATE.theme = STATE.theme === 'light' ? 'dark' : 'light';
+  localStorage.setItem('bps_theme', STATE.theme);
+  document.body.classList.toggle('dark-theme', STATE.theme === 'dark');
+  document.getElementById('themeSwitchBtn').textContent = STATE.theme === 'dark' ? '☀️' : '🌙';
+}
+
+function toggleDrawer(open) {
+  document.getElementById('sideDrawer').classList.toggle('open', open);
+  document.getElementById('drawerBackdrop').classList.toggle('open', open);
+}
+
+function showToast(msg, isError) {
+  const el = document.getElementById('toastBox');
+  el.textContent = msg;
+  el.style.background = isError ? '#B91C1C' : '#0F172A';
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+function setLoading(loading) {
+  document.getElementById('globalLoader').style.display = loading ? 'block' : 'none';
+}
+
+function esc(str) {
+  return String(str === null || str === undefined ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/* ============================================================================
+ * 2. CORS-SAFE API CLIENT (Google Apps Script Web App)
+ * ============================================================================ */
+async function apiCall(action, payload = {}) {
+  if (!API_URL || API_URL.includes('YOUR_GOOGLE_APPS_SCRIPT')) {
+    showToast('Please configure API_URL in index.html first.', true);
+    return { success: false, message: 'API_URL not configured' };
+  }
+
+  setLoading(true);
+  try {
+    const body = JSON.stringify({
+      action: action,
+      token: STATE.session ? STATE.session.token : '',
+      role: STATE.session ? STATE.session.role : 'PUBLIC',
+      payload: payload
+    });
+
+    // Using text/plain avoids CORS OPTIONS preflight failure on Google Apps Script
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: body
+    });
+
+    const json = await res.json();
+    if (!json.success && json.message && json.message.startsWith('UNAUTHORIZED')) {
+      localStorage.removeItem('bps_session');
+      STATE.session = null;
+      navigate('home');
+      showToast('Session expired. Please sign in again.', true);
+    }
+    return json;
+  } catch (err) {
+    console.error(err);
+    showToast('Network error: Unable to reach school server.', true);
+    return { success: false, message: err.message };
+  } finally {
+    setLoading(false);
+  }
+}
+
+/* ============================================================================
+ * 3. NAVIGATION & ROUTING
+ * ============================================================================ */
+function navigate(view, subTab) {
+  toggleDrawer(false);
+  STATE.view = view;
+  if (subTab) STATE.activeTab = subTab;
+  document.body.classList.toggle('erp-mode', view !== 'home');
+  window.scrollTo(0, 0);
+  render();
+}
+
+function openLogin(role) {
+  STATE.loginRole = role;
+  navigate('login');
+}
+
+async function logoutUser() {
+  if (STATE.session) {
+    await apiCall('logout', {});
+  }
+  localStorage.removeItem('bps_session');
+  STATE.session = null;
+  STATE.cache = {};
+  showToast('Logged out safely');
+  navigate('home');
+}
+
+function shareApp() {
+  toggleDrawer(false);
+  const shareData = {
+    title: 'BARSOI PUBLIC SCHOOL ERP',
+    text: 'Barsoi Public School, Neher Nagar, Barsoi, Katihar - Official School App & ERP Portal',
+    url: window.location.href
+  };
+  if (navigator.share) {
+    navigator.share(shareData).catch(() => {});
+  } else {
+    navigator.clipboard?.writeText(window.location.href);
+    showToast('App link copied to clipboard!');
+  }
+}
+
+/* ============================================================================
+ * 4. MAIN RENDER CONTROLLER
+ * ============================================================================ */
+function render() {
+  const root = document.getElementById('appRoot');
+  const v = STATE.view;
+
+  if (v === 'home') return renderHomepage(root);
+  if (v === 'login') return renderLoginView(root);
+  if (v === 'dashboard') {
+    if (!STATE.session) return openLogin('ADMIN');
+    if (STATE.session.forcePasswordChange) return renderForcePasswordChange(root);
+    const r = STATE.session.role;
+    if (r === 'ADMIN') return renderAdminPanel(root);
+    if (r === 'TEACHER') return renderTeacherPanel(root);
+    if (r === 'STUDENT') return renderStudentPanel(root);
+    if (r === 'PARENT') return renderParentPanel(root);
+  }
+
+  // Public feature views from the 12-icon grid & drawer
+  renderPublicModule(root, v);
+}
+
+/* ============================================================================
+ * 5. PUBLIC HOMEPAGE (Navy Blue + Slider + 12 Circular Icons + Footer)
+ * ============================================================================ */
+let sliderTimer = null;
+let currentSlide = 0;
+
+function renderHomepage(root) {
+  const info = STATE.publicData.schoolInfo || {};
+  const schoolName = (info.SCHOOL_NAME && info.SCHOOL_NAME[STATE.lang]) || 'BARSOI PUBLIC SCHOOL';
+  document.getElementById('hdrSchoolName').textContent = schoolName;
+  document.getElementById('drawerSchoolName').textContent = schoolName;
+
+  const defaultSlides = [
+    {
+      Title: 'BARSOI PUBLIC SCHOOL',
+      Subtitle: 'Neher Nagar, Barsoi, Katihar, Bihar - 854317',
+      Image_URL: 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=900&q=80'
+    },
+    {
+      Title: 'Digital Smart Campus & ERP v2.0',
+      Subtitle: 'Attendance, Results, Homework, Fees & Live Bus Tracking',
+      Image_URL: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=80'
+    },
+    {
+      Title: 'Excellence in Academics & Discipline',
+      Subtitle: 'Nurturing Future Leaders Since 2001',
+      Image_URL: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=900&q=80'
+    }
+  ];
+
+  const slides = (STATE.publicData.slides && STATE.publicData.slides.length) ? STATE.publicData.slides : defaultSlides;
+  const notices = STATE.publicData.notices || [];
+  const latestNotice = notices.length
+    ? (STATE.lang === 'hi' && notices[0].Title_HI ? notices[0].Title_HI : notices[0].Title)
+    : (STATE.lang === 'hi' ? 'सत्र 2026-27 के लिए ऑनलाइन नामांकन प्रारंभ है।' : 'Admissions open for Academic Session 2026-2027.');
+
+  const gridItems = [
+    { key: 'notice_board', icon: '📚', view: 'notices' },
+    { key: 'bus_tracking', icon: '📍', view: 'bus_tracking' },
+    { key: 'time_table', icon: '🗓️', view: 'timetable' },
+    { key: 'cwhw_diary', icon: '📕', view: 'homework' },
+    { key: 'apply_online', icon: '📝', view: 'apply_online' },
+    { key: 'online_result', icon: '📖', view: 'online_result' },
+    { key: 'online_test', icon: '🎓', view: 'online_test' },
+    { key: 'admit_card', icon: '🪪', view: 'admit_card' },
+    { key: 'photos_gallery', icon: '🖼️', view: 'gallery' },
+    { key: 'videos_gallery', icon: '🎬', view: 'videos' },
+    { key: 'study_materials', icon: '🧒', view: 'study_materials' },
+    { key: 'about_school', icon: '🏫', view: 'about_school' }
+  ];
+
+  const devCredit = (info.DEVELOPER_CREDIT && info.DEVELOPER_CREDIT[STATE.lang]) || 'Created & Developed by Riyaz Ahmad (PGT Zoology)';
+  const devQual = (info.DEVELOPER_QUAL && info.DEVELOPER_QUAL[STATE.lang]) || 'MSc.(Purnea), BEd.(CTE, Asansol), IGC (WEI, Kolkata), UCC (Jamia Millia Islamia, New Delhi), Aviation (Frankfinn Institute, Kolkata), ADCA (Allahabad), Web Design/Java/HTML/CSS (New Delhi)';
+
+  root.innerHTML = `
+    <div class="home-container">
+      <!-- Image Slider -->
+      <div class="slider-wrap" id="heroSlider">
+        ${slides.map((s, i) => `
+          <div class="slide-item ${i === 0 ? 'active' : ''}" style="background-image:url('${esc(s.Image_URL)}')">
+            <div class="slide-caption">
+              <h3>${esc(s.Title)}</h3>
+              <p>${esc(s.Subtitle || '')}</p>
+            </div>
+          </div>
+        `).join('')}
+        <div class="slider-dots">
+          ${slides.map((_, i) => `<span class="slider-dot ${i === 0 ? 'active' : ''}" onclick="goSlide(${i})"></span>`).join('')}
+        </div>
+      </div>
+
+      <!-- Notice Ticker -->
+      <div class="notice-ticker" onclick="navigate('notices')">
+        <span class="ticker-badge">NOTICE</span>
+        <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(latestNotice)}</div>
+      </div>
+
+      <!-- 4x3 Circular Feature Grid -->
+      <div class="feature-grid">
+        ${gridItems.map(item => `
+          <div class="feature-cell" onclick="navigate('${item.view}')">
+            <div class="circle-badge">${item.icon}</div>
+            <div class="feature-label">${esc(t(item.key))}</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- Direct Portal Buttons -->
+      <div class="quick-portals">
+        ${STATE.session ? `
+          <button class="portal-btn" style="grid-column:span 2;background:#FF8C00;border:none;" onclick="navigate('dashboard')">
+            🚀 ${esc(t('dashboard'))} (${esc(STATE.session.role)})
+          </button>
+        ` : `
+          <button class="portal-btn" onclick="openLogin('ADMIN')">🎓 ${esc(t('admin_login'))}</button>
+          <button class="portal-btn" onclick="openLogin('TEACHER')">👨‍🏫 ${esc(t('teacher_login'))}</button>
+          <button class="portal-btn" onclick="openLogin('STUDENT')">🧑‍🎓 ${esc(t('student_login'))}</button>
+          <button class="portal-btn" onclick="openLogin('PARENT')">👨‍👩‍👧 ${esc(t('parent_login'))}</button>
+        `}
+      </div>
+
+      <!-- Developer Footer -->
+      <footer class="dev-footer">
+        <div class="dev-credit">${esc(devCredit)}</div>
+        <div class="dev-qual">${esc(devQual)}</div>
+      </footer>
+    </div>
+  `;
+
+  startSlider(slides.length);
+}
+
+function startSlider(total) {
+  if (sliderTimer) clearInterval(sliderTimer);
+  if (total <= 1) return;
+  currentSlide = 0;
+  sliderTimer = setInterval(() => {
+    currentSlide = (currentSlide + 1) % total;
+    goSlide(currentSlide);
+  }, 4000);
+}
+
+function goSlide(idx) {
+  currentSlide = idx;
+  document.querySelectorAll('.slide-item').forEach((el, i) => el.classList.toggle('active', i === idx));
+  document.querySelectorAll('.slider-dot').forEach((el, i) => el.classList.toggle('active', i === idx));
+}
+
+/* ============================================================================
+ * 6. FOUR SEPARATE LOGIN PAGES (ADMIN, TEACHER, STUDENT, PARENT)
+ * ============================================================================ */
+function renderLoginView(root) {
+  const roleMeta = {
+    ADMIN: { title: t('admin_login'), color: '#EA580C', label: 'Admin User ID (e.g. ADMIN001)', placeholder: 'ADMIN001' },
+    TEACHER: { title: t('teacher_login'), color: '#DC2626', label: 'Teacher ID / User ID', placeholder: 'TCH-XXXX' },
+    STUDENT: { title: t('student_login'), color: '#D97706', label: 'Student ID / Admission Number', placeholder: 'ADM-XXXX' },
+    PARENT: { title: t('parent_login'), color: '#0284C7', label: 'Parent ID / Registered Mobile', placeholder: '98XXXXXXXX' }
+  }[STATE.loginRole];
+
+  root.innerHTML = `
+    <div class="workspace">
+      <button class="btn btn-outline btn-sm" onclick="navigate('home')">${esc(t('back_home'))}</button>
+
+      <div class="login-box">
+        <span class="login-role-badge" style="background:${roleMeta.color};">${esc(STATE.loginRole)} PORTAL</span>
+        <h2 style="margin-bottom:4px;">${esc(roleMeta.title)}</h2>
+        <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:16px;">BARSOI PUBLIC SCHOOL • Neher Nagar, Barsoi</p>
+
+        <form onsubmit="handleLoginSubmit(event)">
+          <div class="form-group">
+            <label>${esc(roleMeta.label)}</label>
+            <input type="text" id="loginIdInput" class="form-control" placeholder="${esc(roleMeta.placeholder)}" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="loginPassInput" class="form-control" placeholder="••••••••" required autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top:8px;">${esc(t('login_btn'))}</button>
+        </form>
+
+        <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
+          <a href="javascript:void(0)" onclick="openForgotPassword()" style="color:var(--orange-accent);font-weight:600;">${esc(t('forgot_pass'))}</a>
+          <div>
+            ${['ADMIN','TEACHER','STUDENT','PARENT'].filter(r => r !== STATE.loginRole).map(r =>
+              `<a href="javascript:void(0)" onclick="openLogin('${r}')" style="margin-left:8px;color:var(--text-muted);">${r}</a>`
+            ).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function handleLoginSubmit(e) {
+  e.preventDefault();
+  const loginId = document.getElementById('loginIdInput').value.trim();
+  const password = document.getElementById('loginPassInput').value;
+  const res = await apiCall('login', {
+    loginId: loginId,
+    password: password,
+    role: STATE.loginRole,
+    deviceInfo: navigator.userAgent.substring(0, 100)
+  });
+  if (res.success) {
+    STATE.session = res.data;
+    localStorage.setItem('bps_session', JSON.stringify(res.data));
+    showToast('Welcome, ' + (res.data.profile?.Full_Name || res.data.loginId));
+    STATE.activeTab = 'overview';
+    navigate('dashboard');
+  } else {
+    showToast(res.message || 'Login failed', true);
+  }
+}
+
+async function openForgotPassword() {
+  const id = prompt('Enter your User ID or Registered Mobile Number for Admin Password Recovery:');
+  if (!id) return;
+  const res = await apiCall('requestPasswordReset', { identifier: id, role: STATE.loginRole });
+  showToast(res.message);
+}
+
+function renderForcePasswordChange(root) {
+  root.innerHTML = `
+    <div class="workspace">
+      <div class="login-box">
+        <span class="login-role-badge" style="background:#DC2626;">SECURITY REQUIREMENT</span>
+        <h2>${esc(t('change_pass'))}</h2>
+        <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px;">For your account security, you must set a new password (minimum 8 characters) before accessing your dashboard.</p>
+        <form onsubmit="handleForcePassSubmit(event)">
+          <div class="form-group">
+            <label>Current Temporary Password</label>
+            <input type="password" id="curPass" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label>New Strong Password (min 8 chars)</label>
+            <input type="password" id="newPass" class="form-control" minlength="8" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">${esc(t('save'))}</button>
+        </form>
+      </div>
+    </div>
+  `;
+}
+
+async function handleForcePassSubmit(e) {
+  e.preventDefault();
+  const res = await apiCall('changePassword', {
+    currentPassword: document.getElementById('curPass').value,
+    newPassword: document.getElementById('newPass').value
+  });
+  if (res.success) {
+    STATE.session.forcePasswordChange = false;
+    localStorage.setItem('bps_session', JSON.stringify(STATE.session));
+    showToast(res.message);
+    navigate('dashboard');
+  } else {
+    showToast(res.message, true);
+  }
+}
+
+/* ============================================================================
+ * 7. PUBLIC MODULES (Notices, Bus Tracking, Timetable, Homework, Apply Online,
+ *    Results, Online Tests, Admit Card, Gallery, Videos, Study Materials, About)
+ * ============================================================================ */
+async function renderPublicModule(root, view) {
+  root.innerHTML = `
+    <div class="workspace">
+      <div class="card-header">
+        <button class="btn btn-outline btn-sm" onclick="navigate('home')">${esc(t('back_home'))}</button>
+        <span class="badge badge-blue">BARSOI PUBLIC SCHOOL</span>
+      </div>
+      <div id="publicModuleBody"><div class="card">Loading...</div></div>
+    </div>
+  `;
+  const box = document.getElementById('publicModuleBody');
+
+  if (view === 'notices') {
+    const notices = STATE.publicData.notices || [];
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">📚 ${esc(t('notice_board'))}</h3></div>
+        ${notices.length ? notices.map(n => `
+          <div style="padding:12px;border-bottom:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;gap:8px;">
+              <strong>${esc(STATE.lang === 'hi' && n.Title_HI ? n.Title_HI : n.Title)}</strong>
+              <span class="badge badge-amber">${esc(n.Publish_Date || '')}</span>
+            </div>
+            <p style="font-size:13px;color:var(--text-muted);margin-top:4px;">${esc(STATE.lang === 'hi' && n.Description_HI ? n.Description_HI : n.Description)}</p>
+          </div>
+        `).join('') : `<p>${esc(t('no_records'))}</p>`}
+      </div>`;
+    return;
+  }
+
+  if (view === 'apply_online') {
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">📝 ${esc(t('apply_online'))} (Session 2026-2027)</h3></div>
+        <form onsubmit="submitPublicAdmission(event)">
+          <div class="form-grid">
+            <div class="form-group"><label>Student Full Name *</label><input name="applicantName" class="form-control" required /></div>
+            <div class="form-group"><label>Gender *</label><select name="gender" class="form-control"><option>Male</option><option>Female</option><option>Other</option></select></div>
+            <div class="form-group"><label>Date of Birth *</label><input type="date" name="dob" class="form-control" required /></div>
+            <div class="form-group"><label>Applying For Class *</label><input name="applyingClass" class="form-control" placeholder="e.g. Class 1, Class 6" required /></div>
+            <div class="form-group"><label>Father's Name *</label><input name="fatherName" class="form-control" required /></div>
+            <div class="form-group"><label>Mother's Name *</label><input name="motherName" class="form-control" required /></div>
+            <div class="form-group"><label>Mobile Number *</label><input type="tel" name="mobile" class="form-control" required /></div>
+            <div class="form-group"><label>Previous School</label><input name="previousSchool" class="form-control" /></div>
+          </div>
+          <div class="form-group"><label>Full Residential Address *</label><textarea name="address" class="form-control" rows="2" required></textarea></div>
+          <button type="submit" class="btn btn-primary btn-block">${esc(t('submit'))}</button>
+        </form>
+      </div>`;
+    return;
+  }
+
+  if (view === 'enquiry') {
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">❓ ${esc(t('enquiry_feedback'))}</h3></div>
+        <form onsubmit="submitPublicEnquiry(event)">
+          <div class="form-grid">
+            <div class="form-group"><label>Your Name *</label><input name="name" class="form-control" required /></div>
+            <div class="form-group"><label>Mobile Number *</label><input type="tel" name="mobile" class="form-control" required /></div>
+          </div>
+          <div class="form-group"><label>Subject *</label><input name="subject" class="form-control" required /></div>
+          <div class="form-group"><label>Message / Feedback *</label><textarea name="message" class="form-control" rows="3" required></textarea></div>
+          <button type="submit" class="btn btn-orange btn-block">${esc(t('submit'))}</button>
+        </form>
+      </div>`;
+    return;
+  }
+
+  if (view === 'holidays') {
+    const list = STATE.publicData.holidays || [];
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">📅 ${esc(t('list_holidays'))}</h3></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Holiday</th><th>From</th><th>To</th><th>Type</th></tr></thead>
+          <tbody>
+            ${list.length ? list.map(h => `<tr>
+              <td>${esc(STATE.lang === 'hi' && h.Holiday_Name_HI ? h.Holiday_Name_HI : h.Holiday_Name)}</td>
+              <td>${esc(h.Start_Date)}</td><td>${esc(h.End_Date)}</td><td>${esc(h.Holiday_Type)}</td>
+            </tr>`).join('') : `<tr><td colspan="4">${esc(t('no_records'))}</td></tr>`}
+          </tbody>
+        </table></div>
+      </div>`;
+    return;
+  }
+
+  if (view === 'gallery') {
+    const photos = STATE.publicData.gallery || [];
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">🖼️ ${esc(t('photos_gallery'))}</h3></div>
+        <div class="form-grid">
+          ${photos.length ? photos.map(g => `
+            <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;">
+              <img src="${esc(g.Image_URL)}" alt="${esc(g.Title)}" style="width:100%;height:170px;object-fit:cover;" />
+              <div style="padding:8px;font-size:13px;font-weight:600;">${esc(g.Title)}</div>
+            </div>
+          `).join('') : `<p>${esc(t('no_records'))}</p>`}
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (view === 'videos') {
+    const vids = STATE.publicData.videos || [];
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">🎬 ${esc(t('videos_gallery'))}</h3></div>
+        ${vids.length ? vids.map(v => `
+          <div style="padding:10px;border-bottom:1px solid var(--border);">
+            <strong>${esc(v.Title)}</strong><br/>
+            <a href="${esc(v.YouTube_Or_Drive_URL)}" target="_blank" class="btn btn-primary btn-sm" style="margin-top:6px;">Watch Video</a>
+          </div>
+        `).join('') : `<p>${esc(t('no_records'))}</p>`}
+      </div>`;
+    return;
+  }
+
+  if (view === 'links') {
+    const links = STATE.publicData.links || [];
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">🔗 ${esc(t('directory_links'))}</h3></div>
+        ${links.length ? links.map(l => `
+          <div style="padding:10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <span>${esc(STATE.lang === 'hi' && l.Title_HI ? l.Title_HI : l.Title)}</span>
+            <a href="${esc(l.URL)}" target="_blank" class="btn btn-primary btn-sm">Open</a>
+          </div>
+        `).join('') : `<p>${esc(t('no_records'))}</p>`}
+      </div>`;
+    return;
+  }
+
+  if (view === 'about_school' || view === 'contact' || view === 'about_me') {
+    const info = STATE.publicData.schoolInfo || {};
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">🏫 BARSOI PUBLIC SCHOOL</h3></div>
+        <p style="font-size:14px;line-height:1.6;margin-bottom:12px;">${esc((info.ABOUT_SCHOOL && info.ABOUT_SCHOOL[STATE.lang]) || 'Barsoi Public School, Neher Nagar, Barsoi, Katihar, Bihar - 854317.')}</p>
+        <p><strong>Address:</strong> ${esc((info.ADDRESS && info.ADDRESS[STATE.lang]) || 'Neher Nagar, Barsoi, Katihar, Bihar - 854317')}</p>
+        <p><strong>Phone:</strong> ${esc((info.PHONE && info.PHONE.en) || '+91-9431000000')}</p>
+        <p><strong>Email:</strong> ${esc((info.EMAIL && info.EMAIL.en) || 'info@barsoipublicschool.in')}</p>
+        <hr style="margin:14px 0;border:none;border-top:1px solid var(--border);" />
+        <p style="font-size:13px;"><strong>System Architect &amp; Developer:</strong> Riyaz Ahmad (PGT Zoology, MSc., BEd.)</p>
+      </div>`;
+    return;
+  }
+
+  // Protected shortcuts from homepage icons (Bus Tracking, Timetable, Homework, Result, Online Test, Admit Card, Study Materials)
+  box.innerHTML = `
+    <div class="card" style="text-align:center;padding:24px;">
+      <h3>🔒 Role Authentication Required</h3>
+      <p style="font-size:13.5px;color:var(--text-muted);margin:8px 0 16px;">Please sign in with your Student, Parent, Teacher, or Admin credentials to access live ${esc(view.replace('_',' '))} records.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="openLogin('STUDENT')">${esc(t('student_login'))}</button>
+        <button class="btn btn-orange" onclick="openLogin('PARENT')">${esc(t('parent_login'))}</button>
+        <button class="btn btn-outline" onclick="openLogin('TEACHER')">${esc(t('teacher_login'))}</button>
+      </div>
+    </div>`;
+}
+
+async function submitPublicAdmission(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const payload = Object.fromEntries(fd.entries());
+  const res = await apiCall('submitAdmission', payload);
+  if (res.success) {
+    showToast('Application Submitted! ID: ' + res.data.applicationId);
+    e.target.reset();
+  } else {
+    showToast(res.message, true);
+  }
+}
+
+async function submitPublicEnquiry(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const res = await apiCall('submitEnquiry', Object.fromEntries(fd.entries()));
+  if (res.success) {
+    showToast(res.message);
+    e.target.reset();
+  } else {
+    showToast(res.message, true);
+  }
+}
+
+/* ============================================================================
+ * 8. ADMIN PANEL (Complete School ERP Control)
+ * ============================================================================ */
+async function renderAdminPanel(root) {
+  const tabs = [
+    { id: 'overview', label: '📊 ' + t('dashboard') },
+    { id: 'students', label: '🧑‍🎓 ' + t('students') },
+    { id: 'teachers', label: '👨‍🏫 ' + t('teachers') },
+    { id: 'parents', label: '👨‍👩‍👧 ' + t('parents') },
+    { id: 'classes', label: '🏫 ' + t('classes') },
+    { id: 'attendance', label: '✅ ' + t('attendance') },
+    { id: 'fees', label: '💰 ' + t('fees') },
+    { id: 'exams', label: '📝 ' + t('exams') },
+    { id: 'notices', label: '📢 ' + t('notice_board') },
+    { id: 'transport', label: '🚌 ' + t('transport') },
+    { id: 'library', label: '📚 ' + t('library') },
+    { id: 'certificates', label: '🎓 ' + t('certificates') },
+    { id: 'system', label: '⚙️ ' + t('reports') }
+  ];
+
+  root.innerHTML = `
+    <div class="workspace">
+      <div class="card-header">
+        <div>
+          <strong style="font-size:16px;">${esc(t('welcome'))}, ${esc(STATE.session.profile?.Full_Name || 'Administrator')}</strong>
+          <div style="font-size:11.5px;color:var(--text-muted);">ADMIN ERP CONTROL • ID: ${esc(STATE.session.loginId)}</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="logoutUser()">${esc(t('logout'))}</button>
+      </div>
+
+      <div class="module-tabs">
+        ${tabs.map(tb => `
+          <button class="mod-tab ${STATE.activeTab === tb.id ? 'active' : ''}" onclick="STATE.activeTab='${tb.id}';render();">${esc(tb.label)}</button>
+        `).join('')}
+      </div>
+
+      <div id="adminTabContent"><div class="card">Loading module...</div></div>
+    </div>
+  `;
+
+  const box = document.getElementById('adminTabContent');
+  const tab = STATE.activeTab;
+
+  if (tab === 'overview') {
+    const res = await apiCall('getDashboard', {});
+    const st = res.data?.stats || {};
+    const logs = res.data?.recentActivities || [];
+    box.innerHTML = `
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-val">${st.totalStudents || 0}</div><div class="kpi-lbl">${esc(t('total_students'))}</div></div>
+        <div class="kpi-card" style="border-left-color:#16A34A;"><div class="kpi-val">${st.totalTeachers || 0}</div><div class="kpi-lbl">${esc(t('total_teachers'))}</div></div>
+        <div class="kpi-card" style="border-left-color:#0284C7;"><div class="kpi-val">${st.totalParents || 0}</div><div class="kpi-lbl">${esc(t('total_parents'))}</div></div>
+        <div class="kpi-card" style="border-left-color:#D97706;"><div class="kpi-val">${st.totalClasses || 0}</div><div class="kpi-lbl">${esc(t('total_classes'))}</div></div>
+        <div class="kpi-card" style="border-left-color:#16A34A;"><div class="kpi-val">${st.presentToday || 0}</div><div class="kpi-lbl">${esc(t('present_today'))}</div></div>
+        <div class="kpi-card" style="border-left-color:#DC2626;"><div class="kpi-val">${st.absentToday || 0}</div><div class="kpi-lbl">${esc(t('absent_today'))}</div></div>
+        <div class="kpi-card" style="border-left-color:#7C3AED;"><div class="kpi-val">₹${st.feeCollected || 0}</div><div class="kpi-lbl">${esc(t('fee_collected'))}</div></div>
+        <div class="kpi-card" style="border-left-color:#EA580C;"><div class="kpi-val">${st.pendingLeaves || 0}</div><div class="kpi-lbl">${esc(t('pending_leaves'))}</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Recent Audit Activity</h3></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Module</th><th>Details</th></tr></thead>
+          <tbody>
+            ${logs.length ? logs.map(l => `<tr>
+              <td>${esc(String(l.Timestamp).substring(0, 16))}</td>
+              <td>${esc(l.User_ID)}</td>
+              <td><span class="badge badge-blue">${esc(l.Action)}</span></td>
+              <td>${esc(l.Module)}</td>
+              <td>${esc(l.Details)}</td>
+            </tr>`).join('') : `<tr><td colspan="5">${esc(t('no_records'))}</td></tr>`}
+          </tbody>
+        </table></div>
+      </div>
+    `;
+    return;
+  }
+
+  if (tab === 'students') {
+    const res = await apiCall('getStudents', {});
+    const list = res.data || [];
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">+ Register New Student</h3></div>
+        <form onsubmit="adminAddStudent(event)">
+          <div class="form-grid">
+            <div class="form-group"><label>Full Name *</label><input name="fullName" class="form-control" required /></div>
+            <div class="form-group"><label>Admission No *</label><input name="admissionNo" class="form-control" placeholder="BPS-2026-001" required /></div>
+            <div class="form-group"><label>Roll No</label><input name="rollNo" class="form-control" /></div>
+            <div class="form-group"><label>Class ID *</label><input name="classId" class="form-control" placeholder="Class 1" required /></div>
+            <div class="form-group"><label>Section</label><input name="sectionId" class="form-control" placeholder="A" /></div>
+            <div class="form-group"><label>Gender</label><select name="gender" class="form-control"><option>Male</option><option>Female</option></select></div>
+            <div class="form-group"><label>Date of Birth</label><input type="date" name="dob" class="form-control" /></div>
+            <div class="form-group"><label>Father's Name *</label><input name="fatherName" class="form-control" required /></div>
+            <div class="form-group"><label>Mother's Name</label><input name="motherName" class="form-control" /></div>
+            <div class="form-group"><label>Mobile *</label><input type="tel" name="mobile" class="form-control" required /></div>
+            <div class="form-group"><label>Initial Password</label><input name="password" class="form-control" placeholder="Default: AdmNo@123" /></div>
+          </div>
+          <div class="form-group"><label>Address</label><input name="address" class="form-control" /></div>
+          <button type="submit" class="btn btn-primary">Save Student &amp; Create Login</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Student Directory (${list.length})</h3></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Adm No</th><th>Name</th><th>Class</th><th>Father</th><th>Mobile</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            ${list.length ? list.map(s => `<tr>
+              <td><strong>${esc(s.Admission_No)}</strong></td>
+              <td>${esc(s.Full_Name)}</td>
+              <td>${esc(s.Class_ID)} ${esc(s.Section_ID)}</td>
+              <td>${esc(s.Father_Name)}</td>
+              <td>${esc(s.Mobile)}</td>
+              <td><span class="badge badge-green">${esc(s.Status)}</span></td>
+              <td><button class="btn btn-danger btn-sm" onclick="adminArchiveStudent('${esc(s.Student_ID)}')">Archive</button></td>
+            </tr>`).join('') : `<tr><td colspan="7">${esc(t('no_records'))}</td></tr>`}
+          </tbody>
+        </table></div>
+      </div>`;
+    return;
+  }
+
+  if (tab === 'teachers') {
+    const res = await apiCall('getTeachers', {});
+    const list = res.data || [];
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">+ Add Teacher Account</h3></div>
+        <form onsubmit="adminAddTeacher(event)">
+          <div class="form-grid">
+            <div class="form-group"><label>Full Name *</label><input name="fullName" class="form-control" required /></div>
+            <div class="form-group"><label>Teacher Login ID *</label><input name="loginId" class="form-control" placeholder="TCH-101" required /></div>
+            <div class="form-group"><label>Mobile *</label><input name="mobile" class="form-control" required /></div>
+            <div class="form-group"><label>Qualification</label><input name="qualification" class="form-control" placeholder="MSc, BEd" /></div>
+            <div class="form-group"><label>Primary Subject</label><input name="primarySubject" class="form-control" /></div>
+            <div class="form-group"><label>Assigned Classes</label><input name="assignedClasses" class="form-control" placeholder="Class 6, Class 7" /></div>
+            <div class="form-group"><label>Basic Salary (₹)</label><input type="number" name="basicSalary" class="form-control" /></div>
+            <div class="form-group"><label>Initial Password</label><input name="password" class="form-control" value="Teacher@123" /></div>
+          </div>
+          <button type="submit" class="btn btn-primary">Create Teacher Account</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Teachers (${list.length})</h3></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>ID</th><th>Name</th><th>Subject</th><th>Mobile</th><th>Status</th></tr></thead>
+          <tbody>
+            ${list.map(tc => `<tr><td>${esc(tc.Teacher_ID)}</td><td>${esc(tc.Full_Name)}</td><td>${esc(tc.Primary_Subject)}</td><td>${esc(tc.Mobile)}</td><td><span class="badge badge-green">${esc(tc.Status)}</span></td></tr>`).join('')}
+          </tbody>
+        </table></div>
+      </div>`;
+    return;
+  }
+
+  if (tab === 'parents') {
+    const res = await apiCall('getParents', {});
+    const list = res.data || [];
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">+ Create Parent Account &amp; Link Child</h3></div>
+        <form onsubmit="adminAddParent(event)">
+          <div class="form-grid">
+            <div class="form-group"><label>Parent Full Name *</label><input name="fullName" class="form-control" required /></div>
+            <div class="form-group"><label>Registered Mobile (Login ID) *</label><input name="mobile" class="form-control" required /></div>
+            <div class="form-group"><label>Relationship</label><select name="relationship" class="form-control"><option>Father</option><option>Mother</option><option>Guardian</option></select></div>
+            <div class="form-group"><label>Link Student_ID (Optional)</label><input name="studentId" class="form-control" placeholder="STU-..." /></div>
+            <div class="form-group"><label>Initial Password</label><input name="password" class="form-control" value="Parent@123" /></div>
+          </div>
+          <button type="submit" class="btn btn-primary">Create Parent Account</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Link Additional Child to Existing Parent</h3></div>
+        <form onsubmit="adminLinkChild(event)" class="form-grid">
+          <div class="form-group"><label>Parent_ID *</label><input name="parentId" class="form-control" placeholder="PAR-..." required /></div>
+          <div class="form-group"><label>Student_ID *</label><input name="studentId" class="form-control" placeholder="STU-..." required /></div>
+          <div class="form-group" style="justify-content:flex-end;"><button type="submit" class="btn btn-orange">Link Child</button></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Registered Parents (${list.length})</h3></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Parent ID</th><th>Name</th><th>Mobile</th><th>Linked Children</th></tr></thead>
+          <tbody>
+            ${list.map(p => `<tr>
+              <td>${esc(p.Parent_ID)}</td>
+              <td>${esc(p.Full_Name)}</td>
+              <td>${esc(p.Mobile)}</td>
+              <td>${(p.children || []).map(c => esc(c.Full_Name)).join(', ') || 'None'}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table></div>
+      </div>`;
+    return;
+  }
+
+  if (tab === 'classes') {
+    const res = await apiCall('getClasses', {});
+    const classes = res.data?.classes || [];
+    const subjects = res.data?.subjects || [];
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">+ Add Class</h3></div>
+        <form onsubmit="adminAddClass(event)" class="form-grid">
+          <div class="form-group"><label>Class Name *</label><input name="className" class="form-control" placeholder="Class 1" required /></div>
+          <div class="form-group"><label>Display Order</label><input type="number" name="classOrder" class="form-control" value="1" /></div>
+          <div class="form-group" style="justify-content:flex-end;"><button type="submit" class="btn btn-primary">Add Class</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">+ Add Subject</h3></div>
+        <form onsubmit="adminAddSubject(event)" class="form-grid">
+          <div class="form-group"><label>Subject Name (EN) *</label><input name="subjectName" class="form-control" required /></div>
+          <div class="form-group"><label>Subject Name (HI)</label><input name="subjectNameHi" class="form-control" /></div>
+          <div class="form-group"><label>Class ID</label><input name="classId" class="form-control" /></div>
+          <div class="form-group"><label>Max Marks</label><input type="number" name="maxMarks" class="form-control" value="100" /></div>
+          <div class="form-group" style="justify-content:flex-end;"><button type="submit" class="btn btn-orange">Add Subject</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:8px;">Active Classes (${classes.length}) &amp; Subjects (${subjects.length})</h3>
+        <p style="font-size:13px;">Classes: ${classes.map(c => esc(c.Class_Name)).join(', ') || 'None'}</p>
+        <p style="font-size:13px;margin-top:6px;">Subjects: ${subjects.map(s => esc(s.Subject_Name)).join(', ') || 'None'}</p>
+      </div>`;
+    return;
+  }
+
+  if (tab === 'attendance') {
+    const res = await apiCall('getStudents', {});
+    const students = res.data || [];
+    const today = new Date().toISOString().substring(0, 10);
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">✅ Mark Student Attendance</h3></div>
+        <form onsubmit="submitBulkAttendance(event)">
+          <div class="form-grid">
+            <div class="form-group"><label>Date</label><input type="date" id="attDate" class="form-control" value="${today}" required /></div>
+            <div class="form-group"><label>Class Filter</label><input id="attClass" class="form-control" placeholder="All or Class 1" /></div>
+          </div>
+          <div class="table-wrap" style="margin-top:10px;"><table>
+            <thead><tr><th>Adm No</th><th>Student Name</th><th>Class</th><th>Status</th></tr></thead>
+            <tbody>
+              ${students.map(s => `<tr>
+                <td>${esc(s.Admission_No)}</td>
+                <td>${esc(s.Full_Name)}</td>
+                <td>${esc(s.Class_ID)}</td>
+                <td>
+                  <select class="form-control att-select" data-sid="${esc(s.Student_ID)}" data-cid="${esc(s.Class_ID)}" style="padding:6px;">
+                    <option value="PRESENT">PRESENT</option>
+                    <option value="ABSENT">ABSENT</option>
+                    <option value="LATE">LATE</option>
+                    <option value="LEAVE">LEAVE</option>
+                  </select>
+                </td>
+              </tr>`).join('')}
+            </tbody>
+          </table></div>
+          <button type="submit" class="btn btn-success btn-block" style="margin-top:12px;">Save Attendance</button>
+        </form>
+      </div>`;
+    return;
+  }
+
+  if (tab === 'fees') {
+    const res = await apiCall('getFees', {});
+    const txns = res.data?.transactions || [];
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">💰 Record Fee Payment</h3></div>
+        <form onsubmit="adminRecordFee(event)">
+          <div class="form-grid">
+            <div class="form-group"><label>Student_ID *</label><input name="studentId" class="form-control" placeholder="STU-..." required /></div>
+            <div class="form-group"><label>Month / Term *</label><input name="feeMonthOrTerm" class="form-control" placeholder="April 2026" required /></div>
+            <div class="form-group"><label>Gross Amount (₹) *</label><input type="number" name="grossAmount" class="form-control" required /></div>
+            <div class="form-group"><label>Discount (₹)</label><input type="number" name="discountAmount" class="form-control" value="0" /></div>
+            <div class="form-group"><label>Late Fee (₹)</label><input type="number" name="lateFeeAmount" class="form-control" value="0" /></div>
+            <div class="form-group"><label>Payment Mode</label><select name="paymentMode" class="form-control"><option>CASH</option><option>UPI / BANK</option><option>CHEQUE</option></select></div>
+          </div>
+          <button type="submit" class="btn btn-success">Generate Receipt &amp; Save</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Fee Transactions (${txns.length})</h3></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Receipt No</th><th>Student ID</th><th>Term</th><th>Net Paid</th><th>Date</th><th>Print</th></tr></thead>
+          <tbody>
+            ${txns.slice().reverse().map(tx => `<tr>
+              <td><strong>${esc(tx.Receipt_No)}</strong></td>
+              <td>${esc(tx.Student_ID)}</td>
+              <td>${esc(tx.Fee_Month_Or_Term)}</td>
+              <td>₹${esc(tx.Net_Paid)}</td>
+              <td>${esc(tx.Payment_Date)}</td>
+              <td><button class="btn btn-primary btn-sm" onclick="printReceipt('${esc(tx.Receipt_No)}')">🖨️ Receipt</button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table></div>
+      </div>`;
+    return;
+  }
+
+  if (tab === 'exams') {
+    const res = await apiCall('getResults', {});
+    const exams = res.data?.exams || [];
+    const results = res.data?.results || [];
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">+ Create Examination</h3></div>
+        <form onsubmit="adminCreateExam(event)" class="form-grid">
+          <div class="form-group"><label>Exam Name *</label><input name="examName" class="form-control" placeholder="Half-Yearly Exam 2026" required /></div>
+          <div class="form-group"><label>Start Date</label><input type="date" name="startDate" class="form-control" /></div>
+          <div class="form-group" style="justify-content:flex-end;"><button type="submit" class="btn btn-primary">Create Exam</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Published Results (${results.length})</h3></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Exam ID</th><th>Student ID</th><th>Obtained</th><th>Max</th><th>%</th><th>Grade</th><th>Status</th></tr></thead>
+          <tbody>
+            ${results.map(r => `<tr>
+              <td>${esc(r.Exam_ID)}</td><td>${esc(r.Student_ID)}</td><td>${esc(r.Total_Obtained)}</td><td>${esc(r.Total_Max)}</td>
+              <td>${esc(r.Percentage)}%</td><td><strong>${esc(r.Grade)}</strong></td>
+              <td><span class="badge ${r.Result_Status === 'PASS' ? 'badge-green' : 'badge-red'}">${esc(r.Result_Status)}</span></td>
+            </tr>`).join('')}
+          </tbody>
+        </table></div>
+      </div>`;
+    return;
+  }
+
+  if (tab === 'notices') {
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">📢 Publish Notice</h3></div>
+        <form onsubmit="adminAddNotice(event)">
+          <div class="form-grid">
+            <div class="form-group"><label>Title (English) *</label><input name="title" class="form-control" required /></div>
+            <div class="form-group"><label>Title (Hindi)</label><input name="titleHi" class="form-control" /></div>
+            <div class="form-group"><label>Audience</label><select name="targetAudience" class="form-control"><option>ALL</option><option>STUDENTS</option><option>TEACHERS</option><option>PARENTS</option></select></div>
+          </div>
+          <div class="form-group"><label>Description (English) *</label><textarea name="description" class="form-control" rows="2" required></textarea></div>
+          <div class="form-group"><label>Description (Hindi)</label><textarea name="descriptionHi" class="form-control" rows="2"></textarea></div>
+          <button type="submit" class="btn btn-primary">Publish Notice</button>
+        </form>
+      </div>`;
+    return;
+  }
+
+  if (tab === 'transport') {
+    const res = await apiCall('getBusTracking', {});
+    const buses = res.data?.buses || [];
+    const tracking = res.data?.tracking || [];
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">🚌 Add School Bus</h3></div>
+        <form onsubmit="adminAddBus(event)" class="form-grid">
+          <div class="form-group"><label>Bus Number *</label><input name="busNumber" class="form-control" placeholder="BUS-01" required /></div>
+          <div class="form-group"><label>Vehicle Reg No</label><input name="vehicleRegNo" class="form-control" placeholder="BR-39-PA-1234" /></div>
+          <div class="form-group"><label>Driver Name *</label><input name="driverName" class="form-control" required /></div>
+          <div class="form-group"><label>Driver Mobile *</label><input name="driverMobile" class="form-control" required /></div>
+          <div class="form-group" style="justify-content:flex-end;"><button type="submit" class="btn btn-primary">Add Bus</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:8px;">Fleet &amp; Live GPS Status</h3>
+        ${buses.map(b => {
+          const trk = tracking.find(t => t.Bus_ID === b.Bus_ID);
+          return `<div style="padding:10px;border-bottom:1px solid var(--border);">
+            <strong>${esc(b.Bus_Number)}</strong> (${esc(b.Driver_Name)} - ${esc(b.Driver_Mobile)})<br/>
+            <span style="font-size:12px;color:var(--text-muted);">${trk ? `Lat: ${trk.Latitude}, Lng: ${trk.Longitude} (Updated: ${trk.Last_Updated})` : 'No active GPS update available'}</span>
+          </div>`;
+        }).join('') || `<p>${esc(t('no_records'))}</p>`}
+      </div>`;
+    return;
+  }
+
+  if (tab === 'library') {
+    const res = await apiCall('getLibraryBooks', {});
+    const books = res.data || [];
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">📚 Add Library Book</h3></div>
+        <form onsubmit="adminAddBook(event)" class="form-grid">
+          <div class="form-group"><label>Book Title *</label><input name="bookTitle" class="form-control" required /></div>
+          <div class="form-group"><label>Author *</label><input name="author" class="form-control" required /></div>
+          <div class="form-group"><label>Total Copies</label><input type="number" name="totalCopies" class="form-control" value="5" /></div>
+          <div class="form-group" style="justify-content:flex-end;"><button type="submit" class="btn btn-primary">Add Book</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Book ID</th><th>Title</th><th>Author</th><th>Available</th></tr></thead>
+          <tbody>${books.map(b => `<tr><td>${esc(b.Book_ID)}</td><td>${esc(b.Book_Title)}</td><td>${esc(b.Author)}</td><td>${esc(b.Available_Copies)}/${esc(b.Total_Copies)}</td></tr>`).join('')}</tbody>
+        </table></div>
+      </div>`;
+    return;
+  }
+
+  if (tab === 'certificates') {
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">🎓 Issue Student Certificate (TC / Bonafide / Character)</h3></div>
+        <form onsubmit="adminIssueCert(event)" class="form-grid">
+          <div class="form-group"><label>Certificate Type</label><select name="certificateType" class="form-control"><option value="BONAFIDE">Bonafide Certificate</option><option value="CHARACTER">Character Certificate</option><option value="TC">Transfer Certificate (TC)</option><option value="STUDY">Study Certificate</option></select></div>
+          <div class="form-group"><label>Student_ID *</label><input name="studentId" class="form-control" placeholder="STU-..." required /></div>
+          <div class="form-group"><label>Purpose / Reason *</label><input name="purpose" class="form-control" required /></div>
+          <div class="form-group" style="justify-content:flex-end;"><button type="submit" class="btn btn-primary">Generate Certificate</button></div>
+        </form>
+      </div>`;
+    return;
+  }
+
+  if (tab === 'system') {
+    const dbRes = await apiCall('getDatabaseStatus', {});
+    const st = dbRes.data || {};
+    box.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">⚙️ Database Health &amp; Backup</h3></div>
+        <p><strong>Schema Version:</strong> ${esc(st.schemaVersion || '2.0.0')} | <strong>Total Tabs:</strong> ${esc(st.totalTabs || 61)} | <strong>Total Records:</strong> ${esc(st.totalRecords || 0)}</p>
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-success" onclick="triggerBackup()">💾 Create Google Drive Backup Now</button>
+          <button class="btn btn-outline" onclick="repairDb()">🔧 Validate &amp; Repair Schema</button>
+          <button class="btn btn-primary" onclick="renderForcePasswordChange(document.getElementById('appRoot'))">🔑 ${esc(t('change_pass'))}</button>
+        </div>
+      </div>`;
+  }
+}
+
+/* Admin Action Handlers */
+async function adminAddStudent(e) {
+  e.preventDefault();
+  const res = await apiCall('addStudent', Object.fromEntries(new FormData(e.target).entries()));
+  if (res.success) { showToast('Student added! Login ID: ' + res.data.initialLoginId); render(); }
+  else showToast(res.message, true);
+}
+async function adminArchiveStudent(studentId) {
+  if (!confirm('Archive this student? Historical records will remain safe.')) return;
+  const res = await apiCall('deleteStudent', { studentId });
+  if (res.success) { showToast(res.message); render(); }
+}
+async function adminAddTeacher(e) {
+  e.preventDefault();
+  const res = await apiCall('addTeacher', Object.fromEntries(new FormData(e.target).entries()));
+  if (res.success) { showToast('Teacher created! Login ID: ' + res.data.loginId); render(); }
+  else showToast(res.message, true);
+}
+async function adminAddParent(e) {
+  e.preventDefault();
+  const res = await apiCall('addParent', Object.fromEntries(new FormData(e.target).entries()));
+  if (res.success) { showToast('Parent created! Login ID: ' + res.data.loginId); render(); }
+  else showToast(res.message, true);
+}
+async function adminLinkChild(e) {
+  e.preventDefault();
+  const res = await apiCall('linkParentStudent', Object.fromEntries(new FormData(e.target).entries()));
+  showToast(res.message, !res.success);
+  if (res.success) render();
+}
+async function adminAddClass(e) {
+  e.preventDefault();
+  const res = await apiCall('addClass', Object.fromEntries(new FormData(e.target).entries()));
+  showToast(res.message, !res.success);
+  if (res.success) render();
+}
+async function adminAddSubject(e) {
+  e.preventDefault();
+  const res = await apiCall('addSubject', Object.fromEntries(new FormData(e.target).entries()));
+  showToast(res.message, !res.success);
+  if (res.success) render();
+}
+async function submitBulkAttendance(e) {
+  e.preventDefault();
+  const date = document.getElementById('attDate').value;
+  const records = Array.from(document.querySelectorAll('.att-select')).map(sel => ({
+    studentId: sel.getAttribute('data-sid'),
+    status: sel.value
+  }));
+  const res = await apiCall('saveAttendance', { date, classId: document.getElementById('attClass')?.value || '', records });
+  showToast(res.message, !res.success);
+}
+async function adminRecordFee(e) {
+  e.preventDefault();
+  const res = await apiCall('recordPayment', Object.fromEntries(new FormData(e.target).entries()));
+  if (res.success) { showToast('Receipt Generated: ' + res.data.transaction.Receipt_No); render(); }
+  else showToast(res.message, true);
+}
+async function printReceipt(receiptNo) {
+  const res = await apiCall('generateReceipt', { receiptNo });
+  if (!res.success) return showToast(res.message, true);
+  const { transaction: tx, student: st } = res.data;
+  const w = window.open('', '_blank');
+  w.document.write(`
+    <html><head><title>Fee Receipt ${esc(tx.Receipt_No)}</title></head>
+    <body style="font-family:Arial,sans-serif;padding:24px;max-width:650px;margin:auto;border:2px solid #121E6E;">
+      <h2 style="text-align:center;color:#121E6E;margin:0;">BARSOI PUBLIC SCHOOL</h2>
+      <p style="text-align:center;margin:4px 0 16px;font-size:13px;">Neher Nagar, Barsoi, Katihar, Bihar - 854317</p>
+      <hr/>
+      <p><strong>Receipt No:</strong> ${esc(tx.Receipt_No)} &nbsp;|&nbsp; <strong>Date:</strong> ${esc(tx.Payment_Date)}</p>
+      <p><strong>Student:</strong> ${esc(st.Full_Name || tx.Student_ID)} (${esc(st.Admission_No || '')})</p>
+      <p><strong>Term / Month:</strong> ${esc(tx.Fee_Month_Or_Term)} &nbsp;|&nbsp; <strong>Mode:</strong> ${esc(tx.Payment_Mode)}</p>
+      <table border="1" cellpadding="8" cellspacing="0" width="100%" style="margin-top:12px;border-collapse:collapse;">
+        <tr><th>Description</th><th>Amount (₹)</th></tr>
+        <tr><td>Gross Fee</td><td>₹${esc(tx.Gross_Amount)}</td></tr>
+        <tr><td>Discount</td><td>- ₹${esc(tx.Discount_Amount)}</td></tr>
+        <tr><td>Late Fee</td><td>+ ₹${esc(tx.Late_Fee_Amount)}</td></tr>
+        <tr><th>Total Paid</th><th>₹${esc(tx.Net_Paid)}</th></tr>
+      </table>
+      <p style="margin-top:36px;text-align:right;">Authorized Signatory</p>
+      <script>window.print();<\/script>
+    </body></html>
+  `);
+}
+async function adminCreateExam(e) {
+  e.preventDefault();
+  const res = await apiCall('createExam', Object.fromEntries(new FormData(e.target).entries()));
+  showToast(res.message, !res.success);
+  if (res.success) render();
+}
+async function adminAddNotice(e) {
+  e.preventDefault();
+  const res = await apiCall('addNotice', Object.fromEntries(new FormData(e.target).entries()));
+  showToast(res.message, !res.success);
+  if (res.success) e.target.reset();
+}
+async function adminAddBus(e) {
+  e.preventDefault();
+  const res = await apiCall('addBus', Object.fromEntries(new FormData(e.target).entries()));
+  showToast(res.message, !res.success);
+  if (res.success) render();
+}
+async function adminAddBook(e) {
+  e.preventDefault();
+  const res = await apiCall('addLibraryBook', Object.fromEntries(new FormData(e.target).entries()));
+  showToast(res.message, !res.success);
+  if (res.success) render();
+}
+async function adminIssueCert(e) {
+  e.preventDefault();
+  const res = await apiCall('issueCertificate', Object.fromEntries(new FormData(e.target).entries()));
+  if (res.success) showToast('Certificate No: ' + res.data.certificate.Certificate_No);
+  else showToast(res.message, true);
+}
+async function triggerBackup() {
+  const res = await apiCall('createBackup', {});
+  showToast(res.message, !res.success);
+}
+async function repairDb() {
+  const res = await apiCall('repairDatabaseStructure', {});
+  showToast(res.message, !res.success);
+}
+
+/* ============================================================================
+ * 9. TEACHER PANEL (Assigned Classes, Attendance, Homework, Marks, Leave)
+ * ============================================================================ */
+async function renderTeacherPanel(root) {
+  const tabs = [
+    { id: 'overview', label: '📊 ' + t('dashboard') },
+    { id: 'attendance', label: '✅ ' + t('attendance') },
+    { id: 'homework', label: '📕 ' + t('homework') },
+    { id: 'marks', label: '📝 ' + t('exams') },
+    { id: 'leave', label: '📅 Apply Leave' }
+  ];
+
+  root.innerHTML = `
+    <div class="workspace">
+      <div class="card-header">
+        <div>
+          <strong>${esc(t('welcome'))}, ${esc(STATE.session.profile?.Full_Name || 'Teacher')}</strong>
+          <div style="font-size:11.5px;color:var(--text-muted);">TEACHER PORTAL • ${esc(STATE.session.profile?.Primary_Subject || '')}</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="logoutUser()">${esc(t('logout'))}</button>
+      </div>
+      <div class="module-tabs">
+        ${tabs.map(tb => `<button class="mod-tab ${STATE.activeTab === tb.id ? 'active' : ''}" onclick="STATE.activeTab='${tb.id}';render();">${esc(tb.label)}</button>`).join('')}
+      </div>
+      <div id="teacherTabBox"><div class="card">Loading...</div></div>
+    </div>
+  `;
+
+  const box = document.getElementById('teacherTabBox');
+  if (STATE.activeTab === 'overview') {
+    const res = await apiCall('getDashboard', {});
+    const p = res.data?.profile || STATE.session.profile || {};
+    box.innerHTML = `
+      <div class="card">
+        <h3 class="card-title">Teacher Profile</h3>
+        <p style="margin-top:8px;"><strong>Name:</strong> ${esc(p.Full_Name)} | <strong>ID:</strong> ${esc(p.Teacher_ID)}</p>
+        <p><strong>Qualification:</strong> ${esc(p.Qualification)} | <strong>Subject:</strong> ${esc(p.Primary_Subject)}</p>
+        <p><strong>Assigned Classes:</strong> ${esc(p.Assigned_Classes)}</p>
+      </div>`;
+  } else if (STATE.activeTab === 'attendance') {
+    const res = await apiCall('getStudents', {});
+    const students = res.data || [];
+    const today = new Date().toISOString().substring(0, 10);
+    box.innerHTML = `
+      <div class="card">
+        <h3 class="card-title">Mark Class Attendance</h3>
+        <form onsubmit="submitBulkAttendance(event)">
+          <div class="form-group"><label>Date</label><input type="date" id="attDate" class="form-control" value="${today}" required /></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Adm No</th><th>Name</th><th>Class</th><th>Status</th></tr></thead>
+            <tbody>${students.map(s => `<tr><td>${esc(s.Admission_No)}</td><td>${esc(s.Full_Name)}</td><td>${esc(s.Class_ID)}</td>
+              <td><select class="form-control att-select" data-sid="${esc(s.Student_ID)}"><option>PRESENT</option><option>ABSENT</option><option>LATE</option></select></td></tr>`).join('')}
+            </tbody>
+          </table></div>
+          <button type="submit" class="btn btn-success btn-block" style="margin-top:10px;">Submit Attendance</button>
+        </form>
+      </div>`;
+  } else if (STATE.activeTab === 'homework') {
+    box.innerHTML = `
+      <div class="card">
+        <h3 class="card-title">+ Assign Homework / Classwork</h3>
+        <form onsubmit="teacherAddHomework(event)">
+          <div class="form-grid">
+            <div class="form-group"><label>Type</label><select name="workType" class="form-control"><option>HOMEWORK</option><option>CLASSWORK</option></select></div>
+            <div class="form-group"><label>Class ID *</label><input name="classId" class="form-control" required /></div>
+            <div class="form-group"><label>Subject ID *</label><input name="subjectId" class="form-control" required /></div>
+            <div class="form-group"><label>Due Date</label><input type="date" name="dueDate" class="form-control" /></div>
+          </div>
+          <div class="form-group"><label>Title *</label><input name="title" class="form-control" required /></div>
+          <div class="form-group"><label>Description *</label><textarea name="description" class="form-control" rows="3" required></textarea></div>
+          <button type="submit" class="btn btn-primary">Publish Diary Entry</button>
+        </form>
+      </div>`;
+  } else if (STATE.activeTab === 'marks') {
+    box.innerHTML = `
+      <div class="card">
+        <h3 class="card-title">Enter Student Exam Marks</h3>
+        <form onsubmit="teacherSaveSingleMark(event)" class="form-grid">
+          <div class="form-group"><label>Exam ID *</label><input name="examId" class="form-control" placeholder="EXM-..." required /></div>
+          <div class="form-group"><label>Subject ID *</label><input name="subjectId" class="form-control" placeholder="SUB-..." required /></div>
+          <div class="form-group"><label>Student ID *</label><input name="studentId" class="form-control" placeholder="STU-..." required /></div>
+          <div class="form-group"><label>Marks Obtained *</label><input type="number" name="marksObtained" class="form-control" required /></div>
+          <div class="form-group"><label>Max Marks</label><input type="number" name="maxMarks" class="form-control" value="100" /></div>
+          <div class="form-group" style="justify-content:flex-end;"><button type="submit" class="btn btn-success">Save Marks</button></div>
+        </form>
+      </div>`;
+  } else if (STATE.activeTab === 'leave') {
+    box.innerHTML = `
+      <div class="card">
+        <h3 class="card-title">Apply for Leave</h3>
+        <form onsubmit="submitLeaveForm(event)">
+          <div class="form-grid">
+            <div class="form-group"><label>From Date *</label><input type="date" name="fromDate" class="form-control" required /></div>
+            <div class="form-group"><label>To Date *</label><input type="date" name="toDate" class="form-control" required /></div>
+          </div>
+          <div class="form-group"><label>Reason *</label><textarea name="reason" class="form-control" rows="2" required></textarea></div>
+          <button type="submit" class="btn btn-primary">Submit Leave Application</button>
+        </form>
+      </div>`;
+  }
+}
+
+async function teacherAddHomework(e) {
+  e.preventDefault();
+  const res = await apiCall('addHomework', Object.fromEntries(new FormData(e.target).entries()));
+  showToast(res.message, !res.success);
+  if (res.success) e.target.reset();
+}
+async function teacherSaveSingleMark(e) {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target).entries());
+  const res = await apiCall('saveMarks', {
+    examId: d.examId, subjectId: d.subjectId, maxMarks: d.maxMarks,
+    entries: [{ studentId: d.studentId, marksObtained: d.marksObtained }]
+  });
+  showToast(res.message, !res.success);
+}
+async function submitLeaveForm(e) {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target).entries());
+  d.applicantName = STATE.session.profile?.Full_Name || STATE.session.loginId;
+  const res = await apiCall('applyLeave', d);
+  showToast(res.message, !res.success);
+  if (res.success) e.target.reset();
+}
+
+/* ============================================================================
+ * 10. STUDENT PANEL (Personal Records Only)
+ * ============================================================================ */
+async function renderStudentPanel(root) {
+  const tabs = [
+    { id: 'overview', label: '👤 My Profile' },
+    { id: 'attendance', label: '✅ ' + t('attendance') },
+    { id: 'homework', label: '📕 ' + t('homework') },
+    { id: 'results', label: '📖 ' + t('online_result') },
+    { id: 'fees', label: '💰 ' + t('fees') }
+  ];
+
+  root.innerHTML = `
+    <div class="workspace">
+      <div class="card-header">
+        <div>
+          <strong>${esc(t('welcome'))}, ${esc(STATE.session.profile?.Full_Name || 'Student')}</strong>
+          <div style="font-size:11.5px;color:var(--text-muted);">STUDENT PORTAL • Adm No: ${esc(STATE.session.profile?.Admission_No || '')}</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="logoutUser()">${esc(t('logout'))}</button>
+      </div>
+      <div class="module-tabs">
+        ${tabs.map(tb => `<button class="mod-tab ${STATE.activeTab === tb.id ? 'active' : ''}" onclick="STATE.activeTab='${tb.id}';render();">${esc(tb.label)}</button>`).join('')}
+      </div>
+      <div id="studentTabBox"><div class="card">Loading...</div></div>
+    </div>
+  `;
+
+  const box = document.getElementById('studentTabBox');
+  const st = STATE.session.profile || {};
+
+  if (STATE.activeTab === 'overview') {
+    const dash = await apiCall('getDashboard', {});
+    box.innerHTML = `
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-val">${esc(st.Class_ID || '-')}</div><div class="kpi-lbl">Class</div></div>
+        <div class="kpi-card"><div class="kpi-val">${esc(st.Roll_No || '-')}</div><div class="kpi-lbl">Roll No</div></div>
+        <div class="kpi-card" style="border-left-color:#16A34A;"><div class="kpi-val">${esc(dash.data?.attendancePercentage || '0')}%</div><div class="kpi-lbl">Attendance %</div></div>
+        <div class="kpi-card"><div class="kpi-val">${esc(st.Academic_Session || '2026-27')}</div><div class="kpi-lbl">Session</div></div>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Student Details</h3>
+        <p style="margin-top:8px;"><strong>Name:</strong> ${esc(st.Full_Name)}</p>
+        <p><strong>Father's Name:</strong> ${esc(st.Father_Name)} | <strong>Mother's Name:</strong> ${esc(st.Mother_Name)}</p>
+        <p><strong>Mobile:</strong> ${esc(st.Mobile)} | <strong>Address:</strong> ${esc(st.Address)}</p>
+      </div>`;
+  } else if (STATE.activeTab === 'attendance') {
+    const res = await apiCall('getAttendance', {});
+    const rows = res.data || [];
+    box.innerHTML = `<div class="card"><h3 class="card-title">My Attendance Log</h3>
+      <div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Date</th><th>Status</th><th>Remarks</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><td>${esc(r.Date)}</td><td><span class="badge ${r.Status==='PRESENT'?'badge-green':'badge-red'}">${esc(r.Status)}</span></td><td>${esc(r.Remarks)}</td></tr>`).join('')}</tbody>
+      </table></div></div>`;
+  } else if (STATE.activeTab === 'homework') {
+    const res = await apiCall('getHomework', {});
+    const list = res.data || [];
+    box.innerHTML = `<div class="card"><h3 class="card-title">CW / HW Diary</h3>
+      ${list.map(h => `<div style="padding:10px;border-bottom:1px solid var(--border);"><strong>${esc(h.Title)}</strong> <span class="badge badge-blue">${esc(h.Work_Type)}</span><p style="font-size:13px;margin-top:4px;">${esc(h.Description)}</p><small>Due: ${esc(h.Due_Date)}</small></div>`).join('') || `<p>${esc(t('no_records'))}</p>`}
+    </div>`;
+  } else if (STATE.activeTab === 'results') {
+    const res = await apiCall('getResults', {});
+    const results = res.data?.results || [];
+    box.innerHTML = `<div class="card"><h3 class="card-title">My Examination Results</h3>
+      <div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Exam ID</th><th>Obtained</th><th>Max</th><th>%</th><th>Grade</th><th>Status</th></tr></thead>
+      <tbody>${results.map(r => `<tr><td>${esc(r.Exam_ID)}</td><td>${esc(r.Total_Obtained)}</td><td>${esc(r.Total_Max)}</td><td>${esc(r.Percentage)}%</td><td>${esc(r.Grade)}</td><td>${esc(r.Result_Status)}</td></tr>`).join('')}</tbody>
+      </table></div></div>`;
+  } else if (STATE.activeTab === 'fees') {
+    const res = await apiCall('getFees', {});
+    const txns = res.data?.transactions || [];
+    box.innerHTML = `<div class="card"><h3 class="card-title">My Fee Payment History</h3>
+      <div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Receipt No</th><th>Term</th><th>Paid</th><th>Date</th><th>Print</th></tr></thead>
+      <tbody>${txns.map(tx => `<tr><td>${esc(tx.Receipt_No)}</td><td>${esc(tx.Fee_Month_Or_Term)}</td><td>₹${esc(tx.Net_Paid)}</td><td>${esc(tx.Payment_Date)}</td><td><button class="btn btn-primary btn-sm" onclick="printReceipt('${esc(tx.Receipt_No)}')">🖨️</button></td></tr>`).join('')}</tbody>
+      </table></div></div>`;
+  }
+}
+
+/* ============================================================================
+ * 11. PARENT PANEL (Multi-Child Selector + Verified Child Isolation)
+ * ============================================================================ */
+async function renderParentPanel(root) {
+  const dashRes = await apiCall('getDashboard', {});
+  const children = dashRes.data?.children || STATE.session.profile?.children || [];
+  if (!STATE.selectedChildId && children.length > 0) {
+    STATE.selectedChildId = children[0].Student_ID;
+  }
+  const activeChild = children.find(c => c.Student_ID === STATE.selectedChildId) || children[0] || null;
+
+  const tabs = [
+    { id: 'overview', label: '👨‍👩‍👧 Child Profile' },
+    { id: 'attendance', label: '✅ ' + t('attendance') },
+    { id: 'homework', label: '📕 ' + t('homework') },
+    { id: 'results', label: '📖 ' + t('online_result') },
+    { id: 'fees', label: '💰 ' + t('fees') },
+    { id: 'bus', label: '🚌 ' + t('bus_tracking') }
+  ];
+
+  root.innerHTML = `
+    <div class="workspace">
+      <div class="card-header">
+        <div>
+          <strong>${esc(t('welcome'))}, ${esc(STATE.session.profile?.Full_Name || 'Parent')}</strong>
+          <div style="font-size:11.5px;color:var(--text-muted);">PARENT PORTAL • Linked Children: ${children.length}</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="logoutUser()">${esc(t('logout'))}</button>
+      </div>
+
+      ${children.length > 1 ? `
+        <div class="card" style="padding:10px 14px;display:flex;align-items:center;gap:10px;">
+          <strong style="font-size:13px;">Select Child:</strong>
+          <select class="form-control" style="max-width:260px;" onchange="STATE.selectedChildId=this.value;render();">
+            ${children.map(c => `<option value="${esc(c.Student_ID)}" ${c.Student_ID === STATE.selectedChildId ? 'selected' : ''}>${esc(c.Full_Name)} (${esc(c.Class_ID)})</option>`).join('')}
+          </select>
+        </div>
+      ` : ''}
+
+      <div class="module-tabs">
+        ${tabs.map(tb => `<button class="mod-tab ${STATE.activeTab === tb.id ? 'active' : ''}" onclick="STATE.activeTab='${tb.id}';render();">${esc(tb.label)}</button>`).join('')}
+      </div>
+
+      <div id="parentTabBox"></div>
+    </div>
+  `;
+
+  const box = document.getElementById('parentTabBox');
+  if (!activeChild) {
+    box.innerHTML = `<div class="card">No child is currently linked to your parent account. Please contact Barsoi Public School administration.</div>`;
+    return;
+  }
+
+  if (STATE.activeTab === 'overview') {
+    box.innerHTML = `
+      <div class="card">
+        <h3 class="card-title">Child Profile: ${esc(activeChild.Full_Name)}</h3>
+        <p style="margin-top:8px;"><strong>Admission No:</strong> ${esc(activeChild.Admission_No)} | <strong>Roll No:</strong> ${esc(activeChild.Roll_No)}</p>
+        <p><strong>Class:</strong> ${esc(activeChild.Class_ID)} ${esc(activeChild.Section_ID)} | <strong>Session:</strong> ${esc(activeChild.Academic_Session)}</p>
+      </div>`;
+  } else if (STATE.activeTab === 'attendance') {
+    const res = await apiCall('getAttendance', { studentId: activeChild.Student_ID });
+    const rows = res.data || [];
+    box.innerHTML = `<div class="card"><h3 class="card-title">${esc(activeChild.Full_Name)} - Attendance</h3>
+      <div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Date</th><th>Status</th><th>Remarks</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><td>${esc(r.Date)}</td><td>${esc(r.Status)}</td><td>${esc(r.Remarks)}</td></tr>`).join('')}</tbody>
+      </table></div></div>`;
+  } else if (STATE.activeTab === 'homework') {
+    const res = await apiCall('getHomework', { classId: activeChild.Class_ID });
+    const list = res.data || [];
+    box.innerHTML = `<div class="card"><h3 class="card-title">Homework Diary (${esc(activeChild.Class_ID)})</h3>
+      ${list.map(h => `<div style="padding:10px;border-bottom:1px solid var(--border);"><strong>${esc(h.Title)}</strong><p style="font-size:13px;">${esc(h.Description)}</p></div>`).join('') || `<p>${esc(t('no_records'))}</p>`}
+    </div>`;
+  } else if (STATE.activeTab === 'results') {
+    const res = await apiCall('getResults', { studentId: activeChild.Student_ID });
+    const results = res.data?.results || [];
+    box.innerHTML = `<div class="card"><h3 class="card-title">Examination Results</h3>
+      <div class="table-wrap"><table><thead><tr><th>Exam ID</th><th>Obtained</th><th>Max</th><th>%</th><th>Grade</th></tr></thead>
+      <tbody>${results.map(r => `<tr><td>${esc(r.Exam_ID)}</td><td>${esc(r.Total_Obtained)}</td><td>${esc(r.Total_Max)}</td><td>${esc(r.Percentage)}%</td><td>${esc(r.Grade)}</td></tr>`).join('')}</tbody>
+      </table></div></div>`;
+  } else if (STATE.activeTab === 'fees') {
+    const res = await apiCall('getFees', {});
+    const txns = (res.data?.transactions || []).filter(t => t.Student_ID === activeChild.Student_ID);
+    box.innerHTML = `<div class="card"><h3 class="card-title">Fee History (${esc(activeChild.Full_Name)})</h3>
+      <div class="table-wrap"><table><thead><tr><th>Receipt</th><th>Term</th><th>Paid</th><th>Date</th><th>Print</th></tr></thead>
+      <tbody>${txns.map(tx => `<tr><td>${esc(tx.Receipt_No)}</td><td>${esc(tx.Fee_Month_Or_Term)}</td><td>₹${esc(tx.Net_Paid)}</td><td>${esc(tx.Payment_Date)}</td><td><button class="btn btn-primary btn-sm" onclick="printReceipt('${esc(tx.Receipt_No)}')">🖨️</button></td></tr>`).join('')}</tbody>
+      </table></div></div>`;
+  } else if (STATE.activeTab === 'bus') {
+    const res = await apiCall('getBusTracking', {});
+    const tracking = res.data?.tracking || [];
+    box.innerHTML = `<div class="card"><h3 class="card-title">🚌 School Bus Location Status</h3>
+      ${tracking.length ? tracking.map(tr => `<p><strong>Bus ${esc(tr.Bus_ID)}:</strong> Lat ${esc(tr.Latitude)}, Lng ${esc(tr.Longitude)} • Updated: ${esc(tr.Last_Updated)}</p>`).join('') : '<p>No valid live location update is currently active.</p>'}
+    </div>`;
+  }
+}
+
+/* ============================================================================
+ * 12. BOOTSTRAP INITIALIZATION
+ * ============================================================================ */
+(async function initApp() {
+  if (STATE.theme === 'dark') {
+    document.body.classList.add('dark-theme');
+    document.getElementById('themeSwitchBtn').textContent = '☀️';
+  }
+  applyStaticTranslations();
+  render();
+
+  if (API_URL && !API_URL.includes('YOUR_GOOGLE_APPS_SCRIPT')) {
+    const pub = await apiCall('getPublicHome', {});
+    if (pub.success && pub.data) {
+      STATE.publicData = pub.data;
+      if (STATE.view === 'home') render();
+    }
+  }
+})();
+</script>
+</body>
+</html>
